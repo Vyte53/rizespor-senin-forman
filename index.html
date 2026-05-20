@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Çaykur Rizespor – Kişisel Kilit Ekranı</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@300;400;600;700&family=Barlow+Condensed:ital,wght@0,300;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --green:  #00843D;
+      --blue:   #004B8D;
+      --dark:   #050e1a;
+      --light:  #e8f5ff;
+      --gold:   #c8a84b;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--dark);
+      color: var(--light);
+      font-family: 'Oswald', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: .35;
+    }
+
+    /* ── AMBIENT GLOW ── */
+    body::after {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 60% 40% at 20% 80%, rgba(0,132,61,.18) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 50% at 80% 20%, rgba(0,75,141,.22) 0%, transparent 70%);
+    }
+
+    .wrap { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+    /* ── HEADER ── */
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 28px 0 20px;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+    .logo-area { display: flex; align-items: center; gap: 14px; }
+    .logo-badge {
+      width: 52px; height: 52px;
+      background: linear-gradient(135deg, var(--green), var(--blue));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px; letter-spacing: 1px;
+      box-shadow: 0 0 24px rgba(0,132,61,.5);
+      flex-shrink: 0;
+    }
+    header h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(22px,4vw,34px); letter-spacing: 2px; }
+    header p  { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; color: rgba(255,255,255,.45); letter-spacing: 1px; text-transform: uppercase; }
+    .badge-tag {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px; font-style: italic; letter-spacing: 2px;
+      background: rgba(0,132,61,.2); border: 1px solid rgba(0,132,61,.4);
+      padding: 4px 12px; border-radius: 2px; color: #7dffb3;
+      text-transform: uppercase;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center; padding: 64px 0 40px;
+    }
+    .hero-eyebrow {
+      font-family: 'Barlow Condensed', sans-serif; font-style: italic;
+      font-size: 13px; letter-spacing: 4px; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 16px;
+    }
+    .hero h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(42px, 8vw, 90px);
+      line-height: .95; letter-spacing: 3px;
+      background: linear-gradient(180deg, #fff 30%, rgba(0,132,61,.7) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      font-family: 'Barlow Condensed', sans-serif; font-size: 17px;
+      color: rgba(255,255,255,.5); margin-top: 18px; letter-spacing: 1px;
+    }
+
+    /* ── MAIN LAYOUT ── */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: start;
+      padding: 0 0 80px;
+    }
+    @media(max-width:720px){ .main-grid { grid-template-columns: 1fr; } }
+
+    /* ── FORM PANEL ── */
+    .form-panel {
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 4px;
+      padding: 36px 32px;
+    }
+    .form-panel h3 {
+      font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 2px;
+      color: var(--gold); margin-bottom: 28px;
+    }
+    .field { margin-bottom: 22px; }
+    .field label {
+      display: block;
+      font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+      color: rgba(255,255,255,.45); margin-bottom: 8px;
+    }
+    .field input, .field select {
+      width: 100%;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 3px;
+      color: #fff;
+      font-family: 'Oswald', sans-serif;
+      font-size: 20px; letter-spacing: 2px;
+      padding: 12px 16px;
+      outline: none;
+      transition: border-color .2s, background .2s;
+      text-transform: uppercase;
+    }
+    .field input:focus, .field select:focus {
+      border-color: var(--green);
+      background: rgba(0,132,61,.08);
+    }
+    .field select option { background: #0a1a2a; }
+
+    .char-counter {
+      font-family: 'Barlow Condensed'; font-size: 12px;
+      color: rgba(255,255,255,.3); text-align: right; margin-top: 4px;
+    }
+    .char-counter.warn { color: #f0a030; }
+
+    .btn-generate {
+      width: 100%; margin-top: 8px;
+      background: linear-gradient(135deg, var(--green) 0%, var(--blue) 100%);
+      border: none; border-radius: 3px;
+      color: #fff; font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px; letter-spacing: 3px;
+      padding: 16px; cursor: pointer;
+      transition: opacity .2s, transform .15s;
+      position: relative; overflow: hidden;
+    }
+    .btn-generate::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.12), transparent);
+      transform: translateX(-100%);
+      transition: transform .4s;
+    }
+    .btn-generate:hover::after { transform: translateX(100%); }
+    .btn-generate:hover { opacity: .9; transform: translateY(-1px); }
+    .btn-generate:active { transform: translateY(0); }
+
+    .hint {
+      margin-top: 18px;
+      font-family: 'Barlow Condensed'; font-size: 13px; font-style: italic;
+      color: rgba(255,255,255,.3); text-align: center; line-height: 1.5;
+    }
+
+    /* ── PREVIEW PANEL ── */
+    .preview-panel { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+    .phone-frame {
+      width: 240px; height: 490px;
+      background: #0a0a0e;
+      border-radius: 36px;
+      border: 3px solid rgba(255,255,255,.15);
+      box-shadow: 0 0 0 1px rgba(0,0,0,.8), 0 40px 80px rgba(0,0,0,.6), 0 0 60px rgba(0,132,61,.15);
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+      transition: transform .3s, box-shadow .3s;
+    }
+    .phone-frame:hover {
+      transform: scale(1.02) translateY(-4px);
+      box-shadow: 0 0 0 1px rgba(0,0,0,.8), 0 60px 100px rgba(0,0,0,.7), 0 0 80px rgba(0,132,61,.25);
+    }
+    .phone-notch {
+      position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 90px; height: 26px;
+      background: #0a0a0e;
+      border-radius: 0 0 16px 16px;
+      z-index: 10;
+    }
+    #wallpaperCanvas {
+      width: 100%; height: 100%;
+      display: block;
+    }
+    .placeholder-screen {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 12px;
+      background: linear-gradient(160deg, #040d18 0%, #0b2010 100%);
+    }
+    .placeholder-screen .ph-icon { font-size: 48px; opacity: .3; }
+    .placeholder-screen p {
+      font-family: 'Barlow Condensed'; font-size: 13px;
+      color: rgba(255,255,255,.2); text-align: center; letter-spacing: 1px;
+      padding: 0 20px;
+    }
+
+    .btn-download {
+      background: transparent;
+      border: 1px solid rgba(0,132,61,.6);
+      border-radius: 3px;
+      color: #7dffb3;
+      font-family: 'Bebas Neue'; font-size: 17px; letter-spacing: 2px;
+      padding: 12px 32px; cursor: pointer;
+      transition: background .2s, transform .15s;
+      display: none;
+    }
+    .btn-download.visible { display: block; }
+    .btn-download:hover { background: rgba(0,132,61,.15); transform: translateY(-1px); }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative; z-index: 1;
+      border-top: 1px solid rgba(255,255,255,.06);
+      padding: 24px 0;
+      text-align: center;
+      font-family: 'Barlow Condensed'; font-size: 13px; font-style: italic;
+      color: rgba(255,255,255,.2); letter-spacing: 1px;
+    }
+
+    /* ── SPIN ANIMATION ── */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .generating { animation: spin 1s linear infinite; display: inline-block; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-area">
+      <div class="logo-badge">ÇR</div>
+      <div>
+        <h1>Çaykur Rizespor</h1>
+        <p>Kişisel Forma Jeneratörü</p>
+      </div>
+    </div>
+    <span class="badge-tag">Ücretsiz</span>
+  </header>
+
+  <!-- HERO -->
+  <div class="hero">
+    <p class="hero-eyebrow">⚽ Rize'nin Gururu</p>
+    <h2>SENİN FORMAN<br>SENİN İSMİN</h2>
+    <p class="hero-sub">İsmini yaz, kilit ekranını indir — Rizespor kalbi taşıyanlar için.</p>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main-grid">
+
+    <!-- FORM -->
+    <div class="form-panel">
+      <h3>🎽 Formunu Özelleştir</h3>
+
+      <div class="field">
+        <label>İsmin</label>
+        <input type="text" id="playerName" placeholder="ADINI YAZ" maxlength="14" autocomplete="off" />
+        <p class="char-counter" id="nameCounter">0 / 14</p>
+      </div>
+
+      <div class="field">
+        <label>Forma Numarası</label>
+        <input type="number" id="playerNum" placeholder="7" min="1" max="99" value="7" />
+      </div>
+
+      <div class="field">
+        <label>Sezon</label>
+        <select id="season">
+          <option value="2024-25">2024 – 2025</option>
+          <option value="2025-26" selected>2025 – 2026</option>
+        </select>
+      </div>
+
+      <button class="btn-generate" onclick="generateWallpaper()">
+        ⚡ KİLİT EKRANIMINI OLUŞTUR
+      </button>
+      <p class="hint">Yüksek çözünürlüklü (1080×1920 px) görsel indirilir — tam telefon boyutu.</p>
+    </div>
+
+    <!-- PREVIEW -->
+    <div class="preview-panel">
+      <div class="phone-frame" id="phoneFrame" onclick="triggerDownload()">
+        <div class="phone-notch"></div>
+        <div class="placeholder-screen" id="placeholder">
+          <span class="ph-icon">📱</span>
+          <p>Sol taraftan bilgilerini gir ve butonuna bas</p>
+        </div>
+        <canvas id="wallpaperCanvas" width="1080" height="1920" style="display:none;"></canvas>
+      </div>
+      <button class="btn-download" id="dlBtn" onclick="triggerDownload()">
+        ⬇ İNDİR (1080×1920)
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    Taraftarlar için, taraftarlar tarafından yapıldı · Çaykur Rizespor · Rize
+  </div>
+</footer>
+
+<script>
+/* ─────────────────────────────────────────
+   UTILITIES
+───────────────────────────────────────── */
+const $ = id => document.getElementById(id);
+
+$('playerName').addEventListener('input', () => {
+  const v = $('playerName').value.length;
+  const el = $('nameCounter');
+  el.textContent = v + ' / 14';
+  el.classList.toggle('warn', v > 10);
+});
+
+function triggerDownload() {
+  const canvas = $('wallpaperCanvas');
+  if (canvas.style.display === 'none') return;
+  const link = document.createElement('a');
+  const name = ($('playerName').value.trim().toUpperCase() || 'RIZESPOR').replace(/\s+/g,'_');
+  link.download = `Rizespor_${name}_Kilit_Ekrani.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+/* ─────────────────────────────────────────
+   MAIN DRAW
+───────────────────────────────────────── */
+function generateWallpaper() {
+  const rawName = $('playerName').value.trim().toUpperCase() || 'İSMİN';
+  const num     = Math.max(1, Math.min(99, parseInt($('playerNum').value) || 7));
+  const season  = $('season').value;
+
+  const btn = document.querySelector('.btn-generate');
+  btn.innerHTML = '<span class="generating">⚙</span> HAZIRLANIYOR...';
+  btn.disabled = true;
+
+  setTimeout(() => {
+    draw(rawName, num, season);
+    btn.innerHTML = '⚡ KİLİT EKRANIMINI OLUŞTUR';
+    btn.disabled = false;
+  }, 50);
+}
+
+function draw(name, num, season) {
+  const canvas = $('wallpaperCanvas');
+  const ctx    = canvas.getContext('2d');
+  const W = 1080, H = 1920;
+  ctx.clearRect(0, 0, W, H);
+
+  // ── BACKGROUND GRADIENT ──────────────────
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+  bgGrad.addColorStop(0,   '#020b16');
+  bgGrad.addColorStop(0.4, '#041a10');
+  bgGrad.addColorStop(1,   '#000d05');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // ── STADIUM SILHOUETTE (background) ──────
+  drawStadium(ctx, W, H);
+
+  // ── SPOTLIGHT BEAMS ──────────────────────
+  drawSpotlights(ctx, W, H);
+
+  // ── TURF REFLECTION LINE ─────────────────
+  drawTurf(ctx, W, H);
+
+  // ── JERSEY (center) ──────────────────────
+  drawJersey(ctx, W, H, name, num);
+
+  // ── CLUB BADGE AREA ──────────────────────
+  drawBadge(ctx, W, H);
+
+  // ── TOP / BOTTOM TEXT ────────────────────
+  drawTopText(ctx, W, season);
+  drawBottomText(ctx, W, H);
+
+  // ── VIGNETTE ─────────────────────────────
+  drawVignette(ctx, W, H);
+
+  // Show on phone
+  const ph   = $('placeholder');
+  ph.style.display = 'none';
+  canvas.style.display = 'block';
+  $('dlBtn').classList.add('visible');
+}
+
+/* ── STADIUM SILHOUETTE ── */
+function drawStadium(ctx, W, H) {
+  ctx.save();
+  const skyH = H * 0.55;
+
+  // faint glow behind stadium
+  const glow = ctx.createRadialGradient(W/2, skyH, 0, W/2, skyH, W*0.8);
+  glow.addColorStop(0,   'rgba(0,132,61,0.12)');
+  glow.addColorStop(0.5, 'rgba(0,75,141,0.06)');
+  glow.addColorStop(1,   'transparent');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+
+  // Main stand silhouette
+  ctx.fillStyle = 'rgba(5,18,10,0.95)';
+  ctx.beginPath();
+  // left tower
+  ctx.rect(30,  skyH - 340, 60, 340);
+  ctx.rect(70,  skyH - 300, 30, 300);
+  // right tower
+  ctx.rect(W-90, skyH - 340, 60, 340);
+  ctx.rect(W-100, skyH - 300, 30, 300);
+  ctx.fill();
+
+  // roof truss silhouette
+  ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(30, skyH - 340);
+  ctx.lineTo(W/2, skyH - 420);
+  ctx.lineTo(W-30, skyH - 340);
+  ctx.stroke();
+
+  // horizontal lattice
+  for(let y = skyH - 340; y < skyH - 120; y += 40) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.025)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(30, y);
+    ctx.lineTo(W-30, y);
+    ctx.stroke();
+  }
+
+  // stand face (seating rows illusion)
+  const standGrad = ctx.createLinearGradient(0, skyH - 200, 0, skyH);
+  standGrad.addColorStop(0, 'rgba(0,30,15,0.0)');
+  standGrad.addColorStop(1, 'rgba(0,20,10,0.7)');
+  ctx.fillStyle = standGrad;
+  ctx.fillRect(30, skyH - 200, W - 60, 200);
+
+  // seat rows dots
+  ctx.fillStyle = 'rgba(0,132,61,0.18)';
+  for(let row = 0; row < 5; row++) {
+    for(let col = 0; col < 28; col++) {
+      ctx.beginPath();
+      ctx.arc(60 + col * 36, skyH - 50 - row * 30, 4, 0, Math.PI*2);
+      ctx.fill();
+    }
+  }
+
+  // scoreboard sign
+  ctx.fillStyle = 'rgba(0,0,0,0.8)';
+  ctx.fillRect(W/2 - 220, skyH - 380, 440, 80);
+  ctx.strokeStyle = 'rgba(0,132,61,0.6)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(W/2 - 220, skyH - 380, 440, 80);
+  ctx.fillStyle = '#00843D';
+  ctx.font = 'bold 44px "Bebas Neue", sans-serif';
+  ctx.letterSpacing = '6px';
+  ctx.textAlign = 'center';
+  ctx.fillText('ÇAYKUR RİZESPOR', W/2, skyH - 322);
+
+  ctx.restore();
+}
+
+/* ── SPOTLIGHTS ── */
+function drawSpotlights(ctx, W, H) {
+  ctx.save();
+  const beams = [
+    {x: 80,    angle: 0.18},
+    {x: W-80,  angle: -0.18},
+    {x: 260,   angle: 0.08},
+    {x: W-260, angle: -0.08},
+  ];
+  beams.forEach(b => {
+    const grd = ctx.createRadialGradient(b.x, H*0.45, 0, b.x, H*0.45, H*0.6);
+    grd.addColorStop(0,   'rgba(255,255,220,0.06)');
+    grd.addColorStop(0.3, 'rgba(255,255,200,0.02)');
+    grd.addColorStop(1,   'transparent');
+    ctx.fillStyle = grd;
+    ctx.beginPath();
+    const spread = 180;
+    ctx.moveTo(b.x, H*0.35);
+    ctx.lineTo(b.x - spread + b.angle*600, H);
+    ctx.lineTo(b.x + spread + b.angle*600, H);
+    ctx.closePath();
+    ctx.fill();
+  });
+  ctx.restore();
+}
+
+/* ── TURF ── */
+function drawTurf(ctx, W, H) {
+  ctx.save();
+  const y = H * 0.55;
+  const turfGrad = ctx.createLinearGradient(0, y, 0, y + 160);
+  turfGrad.addColorStop(0,   'rgba(0,100,30,0.35)');
+  turfGrad.addColorStop(0.4, 'rgba(0,60,15,0.18)');
+  turfGrad.addColorStop(1,   'transparent');
+  ctx.fillStyle = turfGrad;
+  ctx.fillRect(0, y, W, 160);
+
+  // centre circle reflection
+  ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.ellipse(W/2, y + 20, 260, 70, 0, 0, Math.PI*2);
+  ctx.stroke();
+  // halfway line
+  ctx.beginPath();
+  ctx.moveTo(0, y + 20);
+  ctx.lineTo(W, y + 20);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/* ── JERSEY ── */
+function drawJersey(ctx, W, H, name, num) {
+  ctx.save();
+  const cx = W / 2;
+  const cy = H * 0.55;
+  const scale = 1.0;
+  const jW = 620 * scale;
+  const jH = 700 * scale;
+  const jX = cx - jW/2;
+  const jY = cy - jH * 0.72;
+
+  // DROP SHADOW
+  ctx.shadowColor = 'rgba(0,0,0,0.85)';
+  ctx.shadowBlur  = 120;
+  ctx.shadowOffsetY = 40;
+
+  // ── Jersey body (green + blue stripes) ──
+  // Base green
+  const jerseyGrad = ctx.createLinearGradient(jX, jY, jX + jW, jY + jH);
+  jerseyGrad.addColorStop(0,   '#00843D');
+  jerseyGrad.addColorStop(0.48,'#00843D');
+  jerseyGrad.addColorStop(0.52,'#004B8D');
+  jerseyGrad.addColorStop(1,   '#004B8D');
+  ctx.fillStyle = jerseyGrad;
+
+  jerseyPath(ctx, jX, jY, jW, jH);
+  ctx.fill();
+  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+
+  // ── SHIRT HIGHLIGHT (sheen) ──
+  const sheen = ctx.createLinearGradient(jX, jY, jX + jW*0.6, jY + jH*0.4);
+  sheen.addColorStop(0,   'rgba(255,255,255,0.18)');
+  sheen.addColorStop(0.4, 'rgba(255,255,255,0.04)');
+  sheen.addColorStop(1,   'transparent');
+  ctx.fillStyle = sheen;
+  jerseyPath(ctx, jX, jY, jW, jH);
+  ctx.fill();
+
+  // ── JERSEY OUTLINE ──
+  ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+  ctx.lineWidth = 4;
+  jerseyPath(ctx, jX, jY, jW, jH);
+  ctx.stroke();
+
+  // ── COLLAR ──
+  ctx.fillStyle = '#002255';
+  ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(cx, jY + 68, 90, 38, 0, 0, Math.PI);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(cx, jY + 72, 72, 28, 0, Math.PI, Math.PI*2);
+  ctx.fill();
+  ctx.stroke();
+
+  // ── NUMBER ──
+  ctx.shadowColor = 'rgba(0,0,0,0.6)';
+  ctx.shadowBlur  = 24;
+  ctx.fillStyle   = '#ffffff';
+  ctx.font        = `bold ${290}px "Bebas Neue", sans-serif`;
+  ctx.textAlign   = 'center';
+  ctx.textBaseline = 'middle';
+  const numStr = String(num);
+  const numY = jY + jH * 0.52;
+  ctx.fillText(numStr, cx, numY);
+  ctx.shadowBlur = 0;
+
+  // ── PLAYER NAME ──
+  const nameFontSize = name.length > 10 ? 72 : name.length > 8 ? 82 : 94;
+  ctx.fillStyle   = '#ffffff';
+  ctx.shadowColor = 'rgba(0,0,0,0.5)';
+  ctx.shadowBlur  = 16;
+  ctx.font        = `bold ${nameFontSize}px "Bebas Neue", sans-serif`;
+  ctx.textAlign   = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.letterSpacing = '6px';
+  ctx.fillText(name, cx, jY + jH * 0.82);
+  ctx.shadowBlur = 0;
+
+  ctx.restore();
+}
+
+function jerseyPath(ctx, x, y, w, h) {
+  // Sleeve left
+  const sleeveW = w * 0.22;
+  const sleeveH = h * 0.28;
+  ctx.beginPath();
+  // body
+  ctx.moveTo(x + w*0.26, y + 60);          // left shoulder
+  ctx.lineTo(x + w*0.74, y + 60);          // right shoulder
+  ctx.lineTo(x + w,      y + h * 0.25);    // right side top
+  ctx.lineTo(x + w,      y + h);           // right hem
+  ctx.lineTo(x,          y + h);           // left hem
+  ctx.lineTo(x,          y + h * 0.25);    // left side top
+  ctx.closePath();
+
+  // Left sleeve
+  ctx.moveTo(x + w*0.26, y + 60);
+  ctx.lineTo(x - sleeveW*0.6, y + sleeveH*0.55);
+  ctx.lineTo(x - sleeveW*0.4, y + sleeveH);
+  ctx.lineTo(x + w*0.05,      y + sleeveH + 20);
+  ctx.lineTo(x,                y + h * 0.25);
+  ctx.closePath();
+
+  // Right sleeve
+  ctx.moveTo(x + w*0.74, y + 60);
+  ctx.lineTo(x + w + sleeveW*0.6, y + sleeveH*0.55);
+  ctx.lineTo(x + w + sleeveW*0.4, y + sleeveH);
+  ctx.lineTo(x + w*0.95,          y + sleeveH + 20);
+  ctx.lineTo(x + w,               y + h * 0.25);
+  ctx.closePath();
+}
+
+/* ── BADGE / CREST ── */
+function drawBadge(ctx, W, H) {
+  ctx.save();
+  const bx = W/2, by = H * 0.28 - 10;
+  const r = 68;
+
+  // Glow
+  const badgeGlow = ctx.createRadialGradient(bx, by, 0, bx, by, r*2.5);
+  badgeGlow.addColorStop(0,   'rgba(200,168,75,0.25)');
+  badgeGlow.addColorStop(1,   'transparent');
+  ctx.fillStyle = badgeGlow;
+  ctx.beginPath(); ctx.arc(bx, by, r*2.5, 0, Math.PI*2); ctx.fill();
+
+  // Shield shape
+  ctx.fillStyle = '#001a0d';
+  shieldPath(ctx, bx, by, r);
+  ctx.fill();
+
+  ctx.strokeStyle = '#c8a84b';
+  ctx.lineWidth = 4;
+  shieldPath(ctx, bx, by, r);
+  ctx.stroke();
+
+  // Green/blue split inside shield
+  ctx.save();
+  shieldPath(ctx, bx, by, r);
+  ctx.clip();
+  ctx.fillStyle = '#00843D';
+  ctx.fillRect(bx - r, by - r, r, r*2.2);
+  ctx.fillStyle = '#004B8D';
+  ctx.fillRect(bx, by - r, r, r*2.2);
+  ctx.restore();
+
+  // Stars (3 stars)
+  ctx.fillStyle = '#c8a84b';
+  ctx.font = '22px serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('★★★', bx, by - 28);
+
+  // ÇR letters
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `bold 44px "Bebas Neue", sans-serif`;
+  ctx.textBaseline = 'middle';
+  ctx.fillText('ÇR', bx, by + 14);
+
+  ctx.restore();
+}
+
+function shieldPath(ctx, cx, cy, r) {
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - r);
+  ctx.bezierCurveTo(cx + r*0.95, cy - r, cx + r*0.95, cy + r*0.2, cx, cy + r*1.1);
+  ctx.bezierCurveTo(cx - r*0.95, cy + r*0.2, cx - r*0.95, cy - r, cx, cy - r);
+  ctx.closePath();
+}
+
+/* ── TOP TEXT ── */
+function drawTopText(ctx, W, season) {
+  ctx.save();
+  ctx.textAlign = 'center';
+
+  // Subtle horizontal rule
+  ctx.strokeStyle = 'rgba(200,168,75,0.3)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(W*0.15, 110); ctx.lineTo(W*0.85, 110);
+  ctx.stroke();
+
+  ctx.fillStyle = 'rgba(200,168,75,0.7)';
+  ctx.font = '36px "Barlow Condensed", sans-serif';
+  ctx.fillText('ÇAYKUR RİZESPOR FC  ·  ' + season, W/2, 100);
+
+  ctx.strokeStyle = 'rgba(200,168,75,0.3)';
+  ctx.beginPath();
+  ctx.moveTo(W*0.15, 124); ctx.lineTo(W*0.85, 124);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+/* ── BOTTOM TEXT ── */
+function drawBottomText(ctx, W, H) {
+  ctx.save();
+  ctx.textAlign = 'center';
+
+  // "Süper Lig" bar
+  const barGrad = ctx.createLinearGradient(0, H - 200, W, H - 200);
+  barGrad.addColorStop(0,   'transparent');
+  barGrad.addColorStop(0.2, 'rgba(0,132,61,0.25)');
+  barGrad.addColorStop(0.8, 'rgba(0,75,141,0.25)');
+  barGrad.addColorStop(1,   'transparent');
+  ctx.fillStyle = barGrad;
+  ctx.fillRect(0, H - 210, W, 80);
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, H - 210); ctx.lineTo(W, H - 210);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(0, H - 130); ctx.lineTo(W, H - 130);
+  ctx.stroke();
+
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.font = '42px "Bebas Neue", sans-serif';
+  ctx.letterSpacing = '8px';
+  ctx.fillText('SÜPER LİG  •  ÇAYKUR RİZESPOR', W/2, H - 156);
+
+  // small tagline
+  ctx.fillStyle = 'rgba(255,255,255,0.2)';
+  ctx.font = 'italic 30px "Barlow Condensed", sans-serif';
+  ctx.letterSpacing = '3px';
+  ctx.fillText('Rize'yi Yükselteceğiz', W/2, H - 110);
+
+  ctx.restore();
+}
+
+/* ── VIGNETTE ── */
+function drawVignette(ctx, W, H) {
+  ctx.save();
+  const vgn = ctx.createRadialGradient(W/2, H/2, H*0.25, W/2, H/2, H*0.8);
+  vgn.addColorStop(0,   'transparent');
+  vgn.addColorStop(1,   'rgba(0,0,0,0.72)');
+  ctx.fillStyle = vgn;
+  ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+}
+</script>
+</body>
+</html>
